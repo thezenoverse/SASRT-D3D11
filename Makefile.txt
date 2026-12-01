@@ -1,0 +1,40 @@
+# Builds SASRT-D3D11.dll (32-bit) for Sonic & All-Stars Racing Transformed with MinGW-w64.
+#   make                          -> build/SASRT-D3D11.dll, copied into mod/
+#   make install GAME_DIR="..."   -> copies mod/ to "<GAME_DIR>/mods/Direct3D 11"
+
+CROSS    ?= i686-w64-mingw32-
+CXX      := $(CROSS)g++
+
+CXXFLAGS := -O2 -std=c++17 -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers \
+            -DUNICODE -D_UNICODE -fno-strict-aliasing
+LDFLAGS  := -shared -static -Wl,--dynamicbase -Wl,--nxcompat -Wl,--kill-at
+LIBS     := -ld3d11 -ldxgi -luser32 -lgdi32 -lkernel32 -luuid
+
+SRC := src/main.cpp src/d3d9.cpp src/device.cpp src/draw.cpp src/resources.cpp src/format.cpp src/translator.cpp src/capture.cpp
+OBJ := $(patsubst src/%.cpp,build/%.o,$(SRC))
+HDR := $(wildcard src/*.h)
+
+all: mod/SASRT-D3D11.dll
+
+build:
+	mkdir -p build
+
+build/%.o: src/%.cpp $(HDR) | build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+build/SASRT-D3D11.dll: $(OBJ)
+	$(CXX) $(LDFLAGS) -o $@ $(OBJ) $(LIBS)
+	$(CROSS)strip --strip-unneeded $@
+
+mod/SASRT-D3D11.dll: build/SASRT-D3D11.dll
+	cp $< $@
+
+install: mod/SASRT-D3D11.dll
+	@test -n "$(GAME_DIR)" || (echo 'Set GAME_DIR to the game folder' && false)
+	mkdir -p "$(GAME_DIR)/mods/Direct3D 11"
+	cp -r mod/. "$(GAME_DIR)/mods/Direct3D 11/"
+
+clean:
+	rm -rf build mod/SASRT-D3D11.dll
+
+.PHONY: all install clean

@@ -1,0 +1,5 @@
+build/
+mod/*.dll
+mod/D3D11.log
+mod/ShaderCache/
+mod/ShaderErrors/
